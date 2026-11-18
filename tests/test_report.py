@@ -15,10 +15,10 @@ def build(monkeypatch, include_course: str) -> str:
 
 def test_course_switch(monkeypatch):
     full, public = build(monkeypatch, "true"), build(monkeypatch, "false")
-    assert 'id="losses"' in full and 'id="agreement"' in full
-    assert 'id="losses"' not in public and 'id="agreement"' not in public and "paper 19" not in public.lower()
+    assert 'id="sec-losses"' in full and 'id="sec-agreement"' in full
+    assert 'id="sec-losses"' not in public and 'id="sec-agreement"' not in public and "paper 19" not in public.lower()
     for page in (full, public):
-        assert "—" not in page and "<svg" in page and "</html>" in page
+        assert "—" not in page and "–" not in page and "<svg" in page and "</html>" in page
 
 
 def test_data_file_holds_no_smiles_or_names():
