@@ -791,9 +791,10 @@ than {pc(full['no_star']['mean_recall'])}. For R-group tables almost nothing cha
 the language model fills in the table.</p>
 <p>On {ob['papers']} BioVista papers, Obaidullah's run with BioMiner-Instruct, counting only linked structures,
 reached {ob['recall']}% recall at {ob['precision']}% precision {cite('obaidullah2026')}, close to the published
-{pc(bv['all']['published_recall'])}. Under the same linked rule, our run with Gemini reached
-{pc(bv['all']['linked']['mean_recall'])} mean recall on its 12 papers. That is consistent with the reading above: in our
-run, most of the shortfall on BioVista lies in the linking step.</p>
+{pc(bv['all']['published_recall'])}. Under the same linked rule, our run with Gemini found
+{pc(bv['all']['linked']['recall']['value'])} of the labelled structures at {pc(bv['all']['linked']['precision']['value'])}
+precision on its 12 papers. That is consistent with the reading above: in our run, most of the shortfall on BioVista
+lies in the linking step.</p>
 {figure("biovista", legend([("s1", "Linked to a label"), ("s2", "Every whole structure read"), ("s3", "Published, BioMiner-Instruct")]) +
         both(lambda w, v: dumbbell(db_rows, w, v)),
         "Mean recall per paper over 12 BioVista papers, by structure type. Published values average 450 papers.")}
