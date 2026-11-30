@@ -44,7 +44,9 @@ from R-group tables.
 | BioMiner, including table fragments | 35.0% | 44.5% | 0.392 |
 
 The table pools the six papers under the canonical SMILES rule (220 molecules). The report gives a 95% interval for
-each rate.
+each rate. The hollow marker in the figure is a teammate's run with BioMiner-Instruct, the authors' fine-tuned model,
+which counts linked structures only. Under that same linked rule it reached 34.5% recall at 72.4% precision, against
+our 21.4% and 81.0% with Gemini, so the difference is the linking model.
 
 <p align="center"><img src="docs/images/precision_recall.svg" alt="Precision against recall for each tool on the course papers" width="760"></p>
 

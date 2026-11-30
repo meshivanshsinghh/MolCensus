@@ -197,7 +197,7 @@ which also checks the scorer.
 
 **Recall (ground-truth molecules found)**
 
-| Paper (molecules) | BioMiner, linked | BioMiner, all extracted | All extracted, no `*` pieces | MolScribe | MolSight | MolGlyph | Obaidullah's BioMiner |
+| Paper (molecules) | BioMiner, linked | BioMiner, all extracted | All extracted, no `*` pieces | MolScribe | MolSight | MolGlyph | Obaidullah's BioMiner-Instruct, linked |
 |---|---|---|---|---|---|---|---|
 | 1 (17) | 1.000 [0.816, 1.000] | 1.000 [0.816, 1.000] | 1.000 [0.816, 1.000] | 0.765 [0.527, 0.904] | 0.941 [0.730, 0.990] | 1.000 [0.816, 1.000] | 1.00 |
 | 2 (34) | 0.088 [0.030, 0.230] | 0.265 [0.146, 0.431] | 0.265 [0.146, 0.431] | 0.235 [0.124, 0.400] | 0.206 [0.103, 0.368] | 0.265 [0.146, 0.431] | 0.26 |
@@ -210,7 +210,7 @@ which also checks the scorer.
 
 **Precision (over each tool's distinct valid predictions)**
 
-| Paper | BioMiner, linked | BioMiner, all extracted | All extracted, no `*` pieces | MolScribe | MolSight | MolGlyph | Obaidullah's BioMiner |
+| Paper | BioMiner, linked | BioMiner, all extracted | All extracted, no `*` pieces | MolScribe | MolSight | MolGlyph | Obaidullah's BioMiner-Instruct, linked |
 |---|---|---|---|---|---|---|---|
 | 1 | 1.000 [0.816, 1.000] | 1.000 [0.816, 1.000] | 1.000 [0.816, 1.000] | 0.765 [0.527, 0.904] | 0.941 [0.730, 0.990] | 1.000 [0.816, 1.000] | |
 | 2 | 0.600 [0.231, 0.882] | 0.290 [0.161, 0.466] | 0.692 [0.424, 0.873] | 0.235 [0.124, 0.400] | 0.206 [0.103, 0.368] | 0.300 [0.167, 0.479] | |
@@ -275,18 +275,21 @@ Obaidullah's numbers are from the group report, Tables 5 and 6:
 - internal precision 72.4%, recall 34.5% and F1 46.8%;
 - per-paper recall: paper 1 100, paper 2 26, paper 4 40, paper 6 0, paper 16 50, paper 19 23.
 
-His model is not confirmed yet; it is probably BioMiner-Instruct.
+His run used BioMiner-Instruct (revision c865482), and his code (MolScout commit 25603ba) counts only
+the linked structures: BioMiner's returned structure list, the same rows as our merged table. So the
+like-for-like comparison is our "linked" column (corrected 2026-11-24, from his code at
+github.com/as-obaid/MolScout, branch `benchmark`).
 
-- **His figures imply about 105 predictions.** 34.5% of 220 is about 76 molecules found, and 76 at
-  72.4% precision is about 105 predictions. That matches the 105 he reported.
-- **His recall matches ours under "all extracted", not "linked."** Per paper, his recall is within
-  2 points of ours under "all extracted", on every paper. Under "linked", our recall is 17.2 points
-  lower on paper 2, 20 on paper 4 and 10.5 on paper 19.
-- **"All extracted, no `*` pieces" comes closest overall.** It has 95 predictions with 75 correct:
-  precision 0.789, recall 0.341, F1 0.476. His are 0.724, 0.345 and 0.468.
-- **So his count most likely included structures that the LLM did not tie to a label.** This
-  cannot be confirmed without his output files. A stronger linking model is the other possible
-  explanation.
+- **Under the linked rule, his run finds more molecules and is a little less precise.** Recall 34.5%
+  against our 21.4%, precision 72.4% against our 81.0%, F1 0.468 against 0.338. Per paper, our linked
+  recall is 17.2 points lower on paper 2, 20 on paper 4 and 10.5 on paper 19.
+- **His figures imply about 105 predictions, against our 58.** 34.5% of 220 is about 76 molecules
+  found, and 76 at 72.4% precision is about 105 predictions. That matches the 105 he reported.
+- **The difference is the linking model, not the count.** His per-paper recall happens to fall within
+  2 points of our "all extracted" recall on every paper, and "All extracted, no `*` pieces" (precision
+  0.789, recall 0.341, F1 0.476) is closest to his numbers overall. The first version of this note took
+  that to mean he also counted unlinked structures. His code shows he did not: BioMiner-Instruct linked
+  about as many correct structures as our run's reader found in total, linked or not.
 
 ### Paired comparison with the crop readers
 
@@ -479,8 +482,9 @@ other two types have no precision.
   the LLM tied to a compound label. On the course papers that is a careful, precise list: 81% of
   BioMiner's linked structures are right, against 30 to 37% for the crop readers. But it finds
   only 21% of the molecules, fewer than any crop reader.
-- **The other count matches Obaidullah's.** Counting every whole structure BioMiner read gives 34%
-  recall at 79% precision. That is close to his 34.5% and 72.4%.
+- **Counting every whole structure BioMiner read gives 34% recall at 79% precision.** Obaidullah's
+  run is not this count: it used BioMiner-Instruct and counted linked structures only. Under that
+  linked rule, his run reached 34.5% recall at 72.4% precision, against our 21.4% and 81.0% with Gemini.
 - **BioMiner's own contribution is R-group enumeration.** It found 12 molecules that no crop reader
   found, 9 in paper 4 and 3 in paper 19, all by filling in R-group tables. Recall on those two
   papers is still low, at 38% and 25% at best.

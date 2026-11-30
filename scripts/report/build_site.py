@@ -501,7 +501,7 @@ def course_points(d: dict) -> list[dict]:
             {**pt("molglyph", "MolGlyph", "MolGlyph", "s2", (12, -6, "start")), "label_narrow": (-12, -8, "end")},
             pt("molsight", "MolSight", "MolSight", "s2", (10, 18, "start"), hide=True),
             pt("molscribe", "MolScribe", "MolScribe", "s2", (-12, 12, "end")),
-            {"name": "Obaidullah's BioMiner run", "short": "Obaidullah", "cls": "s3", "r": ob["recall"] / 100, "p": ob["precision"] / 100,
+            {"name": "Obaidullah's run, BioMiner-Instruct, linked only", "short": "Obaidullah", "cls": "s3", "r": ob["recall"] / 100, "p": ob["precision"] / 100,
              "hollow": True, "label_at": (12, 4, "start")}]
 
 
@@ -736,7 +736,7 @@ def results_biominer_course(d: dict) -> str:
              ("molscribe", "MolScribe")]
     t_rows = [[name, with_ci(s[k]["ALL"]["recall"]), with_ci(s[k]["ALL"]["precision"]), f"{s[k]['ALL']['f1']:.3f}",
                s[k]["ALL"]["precision"]["n"]] for k, name in names]
-    t_rows.append([f"Obaidullah's BioMiner run {cite('obaidullah2026')}", f"{ob['recall']}%", f"{ob['precision']}%",
+    t_rows.append([f"Obaidullah's run, BioMiner-Instruct, linked only {cite('obaidullah2026')}", f"{ob['recall']}%", f"{ob['precision']}%",
                    f"{ob['f1'] / 100:.3f}", "about 105"])
     return f"""
 <h3 id="sec-biominer">BioMiner on the course papers</h3>
@@ -751,12 +751,15 @@ found by no crop reader, {only['4']} in paper 4 and {only['19']} in paper 19, an
 tables. Linked structures alone are slightly more precise but find far fewer molecules
 ({pc(linked['recall']['value'])} recall at {pc(linked['precision']['value'])} precision). Adding the fragments finds
 two more correct molecules in paper 19, whose answer key itself writes a generic group as an open position, and lowers
-precision to {pc(pieces['precision']['value'])}. Obaidullah's independent BioMiner run on the same papers reached
-{ob['recall']}% recall at {ob['precision']}% precision {cite('obaidullah2026')}, close to the every-whole-structure
-rule.</p>
-{figure("pr", legend([("s1", "BioMiner"), ("s2", "Crop readers"), ("s3", "Obaidullah's run")]) + both(lambda w, v: pr_map(course_points(d), w, v)),
+precision to {pc(pieces['precision']['value'])}. Obaidullah's independent BioMiner run on the same papers used the
+authors' fine-tuned model, BioMiner-Instruct, and counted only linked structures {cite('obaidullah2026')}. Under that
+same linked rule it reached {ob['recall']}% recall at {ob['precision']}% precision, against our
+{pc(linked['recall']['value'])} and {pc(linked['precision']['value'])} with Gemini, so the two runs differ in the
+linking model, not in what they count.</p>
+{figure("pr", legend([("s1", "BioMiner"), ("s2", "Crop readers"), ("s3", "Obaidullah, BioMiner-Instruct")]) + both(lambda w, v: pr_map(course_points(d), w, v)),
         "Precision against recall on the six course papers (canonical SMILES, 220 molecules), with 95% Wilson "
-        "intervals. Dotted curves mark equal F1. The hollow marker is Obaidullah's BioMiner run, which has no intervals.")}
+        "intervals. Dotted curves mark equal F1. The hollow marker is Obaidullah's run with BioMiner-Instruct, linked "
+        "structures only, which has no intervals; compare it with our linked point.")}
 {table("biominer", "Pooled results on the course papers under the canonical SMILES rule, with 95% Wilson intervals in brackets.",
        ["Prediction rule", "Recall", "Precision", "F1", "Predictions"], t_rows,
        "Predictions is the number of distinct valid molecules each rule puts forward, the denominator of precision.")}"""
@@ -786,9 +789,11 @@ linked full structure is one of these readings, so with the same detector and re
 than {pc(full['no_star']['mean_recall'])}. For R-group tables almost nothing changes
 ({pc(rg['linked']['mean_recall'])} and {pc(rg['no_star']['mean_recall'])}), because those compounds exist only after
 the language model fills in the table.</p>
-<p>On {ob['papers']} BioVista papers, Obaidullah's BioMiner run reached {ob['recall']}% recall at {ob['precision']}%
-precision {cite('obaidullah2026')}, close to the published {pc(bv['all']['published_recall'])}. That is consistent with
-the reading above: in our run, most of the shortfall on BioVista lies in the linking step.</p>
+<p>On {ob['papers']} BioVista papers, Obaidullah's run with BioMiner-Instruct, counting only linked structures,
+reached {ob['recall']}% recall at {ob['precision']}% precision {cite('obaidullah2026')}, close to the published
+{pc(bv['all']['published_recall'])}. Under the same linked rule, our run with Gemini reached
+{pc(bv['all']['linked']['mean_recall'])} mean recall on its 12 papers. That is consistent with the reading above: in our
+run, most of the shortfall on BioVista lies in the linking step.</p>
 {figure("biovista", legend([("s1", "Linked to a label"), ("s2", "Every whole structure read"), ("s3", "Published, BioMiner-Instruct")]) +
         both(lambda w, v: dumbbell(db_rows, w, v)),
         "Mean recall per paper over 12 BioVista papers, by structure type. Published values average 450 papers.")}
@@ -1193,7 +1198,7 @@ def readme_figures(d: dict) -> None:
     rows, _ = loss_rows(d)
     (images / "where_molecules_are_lost.svg").write_text(standalone(stacked(rows, 760, ""), [(c, n) for _, c, n in SEGMENTS]))
     (images / "precision_recall.svg").write_text(standalone(pr_map(course_points(d), 760, ""),
-                                                            [("s1", "BioMiner"), ("s2", "Crop readers"), ("s3", "Obaidullah's run")]))
+                                                            [("s1", "BioMiner"), ("s2", "Crop readers"), ("s3", "Obaidullah, BioMiner-Instruct")]))
 
 
 def main() -> None:

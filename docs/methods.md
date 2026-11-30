@@ -207,7 +207,10 @@ Course papers, canonical SMILES rule (220 molecules):
 
 BioMiner found 12 molecules that none of the three crop readers found (9 in paper 4, 3 in paper 19), all by
 enumerating R-group tables. Obaidullah's BioMiner run on the same papers (72.4% precision, 34.5% recall, 46.8%
-F1; group report, Table 5) is consistent with counting every structure BioMiner read. His model is not confirmed.
+F1; group report, Table 5) used BioMiner-Instruct (revision c865482) and, by his code (MolScout commit 25603ba),
+counted only the linked structures, like our "linked" rule (21.4% recall, 81.0% precision); so his higher
+recall comes from the stronger linking model, not from a looser count (his scorer: github.com/as-obaid/MolScout,
+branch `benchmark`).
 
 **BioVista, linking vs finding.** On 12 BioVista papers (415 labelled structures), as means over papers under
 canonical SMILES:
